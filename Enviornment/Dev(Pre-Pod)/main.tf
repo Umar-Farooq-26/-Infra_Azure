@@ -4,22 +4,22 @@ module "RG" {
   resource_group = var.resource_group_dev
 }
 
-module "storage_account" {
-  source = "../../Modules/azurerm_storage_account"
-
-  depends_on = [module.RG]
-
-  my_storage_account = var.storage_account_dev
-
-}
-
-# module "vnet" {
-#   source = "../../Modules/azurerm_virtual_network"
+# module "storage_account" {
+#   source = "../../Modules/azurerm_storage_account"
 
 #   depends_on = [module.RG]
 
-#   vnet-app = var.vnet_dev
+#   my_storage_account = var.storage_account_dev
+
 # }
+
+module "vnet" {
+  source = "../../Modules/azurerm_virtual_network"
+
+  depends_on = [module.RG]
+
+  vnet-app = var.vnet_dev
+}
 
 # module "vm" {
 #   source = "../../Modules/azurerm_virtual_machine"
