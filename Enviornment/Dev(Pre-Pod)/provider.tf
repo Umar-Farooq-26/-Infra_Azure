@@ -5,6 +5,9 @@ terraform {
       version = "4.54.0"
     }
   }
+
+  
+
 }
 
 provider "azurerm" {
