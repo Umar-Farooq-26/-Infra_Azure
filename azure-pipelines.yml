@@ -5,7 +5,6 @@ pool: AgentPoolForMe
 
 steps: 
 - task: TerraformTask@5
-  displayname: 'Terraform init'
   inputs:
     provider: 'azurerm'
     command: 'init'
