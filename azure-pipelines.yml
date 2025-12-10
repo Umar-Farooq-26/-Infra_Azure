@@ -19,3 +19,9 @@ steps:
     command: 'plan'
     workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\Dev(Pre-Pod)'
     environmentServiceNameAzureRM: 'febConnection'
+- task: TerraformTask@5
+  inputs:
+    provider: 'azurerm'
+    command: 'apply'
+    workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\Dev(Pre-Pod)'
+    environmentServiceNameAzureRM: 'febConnection'
