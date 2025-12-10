@@ -11,6 +11,7 @@ terraform {
     storage_account_name = "storageaccountumar007"
     container_name       = "umarcontainer"
     key                  = "pre-prod-terraform.tfstate"
+    use_azuread_auth = true
   }
 }
 
