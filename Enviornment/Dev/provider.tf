@@ -12,7 +12,7 @@ terraform {
     storage_account_name  = "backenddevstorage"
     container_name        = "backendcontainer"
     key                   = "dev.terraform.tfstate"
-    use_azuread_auth = true
+    # use_azuread_auth = true
     
   }
 
