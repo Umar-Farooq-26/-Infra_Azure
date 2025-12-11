@@ -6,15 +6,15 @@ terraform {
     }
   }
 
-  # backend "azurerm" {
+  backend "azurerm" {
 
-  #   resource_group_name   = "backend-rg"
-  #   storage_account_name  = "backenddevstorage"
-  #   container_name        = "backendcontainer"
-  #   key                   = "dev.terraform.tfstate"
-  #   use_azuread_auth = true
+    resource_group_name   = "backend-rg01"
+    storage_account_name  = "backenddevstorage01"
+    container_name        = "backendcontainer01"
+    key                   = "dev01.terraform.tfstate"
+    use_azuread_auth = true
     
-  # }
+  }
 
 }
 
