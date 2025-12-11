@@ -10,8 +10,8 @@ steps:
     command: 'init'
     workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\Dev(Pre-Pod)'
     backendServiceArm: 'febConnection'
-    backendAzureRmStorageAccountName: 'umardevstorage01'
-    backendAzureRmContainerName: 'umarcontainer001'
+    backendAzureRmStorageAccountName: 'backenddevstorage'
+    backendAzureRmContainerName: 'backendcontainer'
     backendAzureRmKey: 'dev.terraform.tfstate'
 - task: TerraformTask@5
   inputs:
