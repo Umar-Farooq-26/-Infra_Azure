@@ -19,10 +19,10 @@ steps:
     provider: 'azurerm'
     command: 'plan'
     workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\dev'
-    environmentServiceNameAzureRM: 'febConnection'
-- task: TerraformTask@5
-  inputs:
-    provider: 'azurerm'
-    command: 'apply'
-    workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\dev'
-    environmentServiceNameAzureRM: 'febConnection'
+    environmentServiceNameAzureRM: 'fedService'
+# - task: TerraformTask@5
+#   inputs:
+#     provider: 'azurerm'
+#     command: 'apply'
+#     workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\dev'
+#     environmentServiceNameAzureRM: 'fedService'
