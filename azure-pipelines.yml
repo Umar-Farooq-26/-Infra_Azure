@@ -8,7 +8,7 @@ steps:
   inputs:
     provider: 'azurerm'
     command: 'init'
-    workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\Dev(Pre-Pod)'
+    workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\dev'
     backendServiceArm: 'febConnection'
     backendAzureRmStorageAccountName: 'backenddevstorage'
     backendAzureRmContainerName: 'backendcontainer'
@@ -17,11 +17,11 @@ steps:
   inputs:
     provider: 'azurerm'
     command: 'plan'
-    workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\Dev(Pre-Pod)'
+    workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\dev'
     environmentServiceNameAzureRM: 'febConnection'
 - task: TerraformTask@5
   inputs:
     provider: 'azurerm'
     command: 'apply'
-    workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\Dev(Pre-Pod)'
+    workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\dev'
     environmentServiceNameAzureRM: 'febConnection'
