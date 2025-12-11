@@ -9,7 +9,7 @@ steps:
     provider: 'azurerm'
     command: 'init'
     workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\dev'
-    backendServiceArm: 'febConnection'
+    backendServiceArm: 'fedService'
     backendAzureRmResourceGroupName: 'backend-rg'
     backendAzureRmStorageAccountName: 'backenddevstorage'
     backendAzureRmContainerName: 'backendcontainer'
