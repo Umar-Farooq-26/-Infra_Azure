@@ -4,6 +4,10 @@ trigger:
 pool: AgentPoolForMe
 
 steps: 
+- task: TerraformInstaller@01
+  inputs:
+    terraformVersion: 'latest'
+    
 - task: TerraformTask@5
   inputs:
     provider: 'azurerm'
