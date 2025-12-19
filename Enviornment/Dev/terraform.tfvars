@@ -1,6 +1,6 @@
 resource_group_dev = {
   dev-rg-01 = {
-    name     = "rg-02"
+    name     = "backend-rg"
     location = "australiaeast"
 
     # tags = {
@@ -12,8 +12,8 @@ resource_group_dev = {
 
 storage_account_dev = {
   devstorageacc01 = {
-    name                     = "umardevstorage01"
-    resource_group_name      = "rg-02"
+    name                     = "backenddevstorage"
+    resource_group_name      = "backend-rg"
     location                 = "australiaeast"
     account_tier             = "Standard"
     account_replication_type = "LRS"
@@ -23,7 +23,7 @@ storage_account_dev = {
 vnet_dev = {
   dev-vnet-01 = {
     name                = "vnet001"
-    resource_group_name = "rg-02"
+    resource_group_name = "backend-rg"
     location            = "australiaeast"
     address_space       = ["10.0.0.0/16"]
 
@@ -45,7 +45,7 @@ vnet_dev = {
 vm_dev = {
   dev-vm-frontend = {
     pip_name            = "dev-pip-frontend"
-    resource_group_name = "rg-02"
+    resource_group_name = "backend-rg"
     location            = "australiaeast"
 
     nic_name = "dev-nic-frontend"
@@ -74,7 +74,7 @@ vm_dev = {
 
   dev-vm-backend = {
     pip_name            = "dev-pip-backend"
-    resource_group_name = "rg-02"
+    resource_group_name = "backend-rg"
     location            = "australiaeast"
 
     nic_name = "dev-nic-backend"
@@ -106,14 +106,14 @@ vm_dev = {
 sql_server_dev = {
   dev-sqlserver = {
     name                          = "devsqlserver123456789"
-    resource_group_name           = "rg-02"
+    resource_group_name           = "backend-rg"
     location                      = "australiaeast"
     version                       = "12.0"
     administrator_login           = "adminuser"
 
     minimum_tls_version           = "1.2"
     key_vault_name                = "devkv123456789"
-    key_vault_resource_group_name = "rg-02"
+    key_vault_resource_group_name = "backend-rg"
 
   }
 }
@@ -127,7 +127,7 @@ sql_database_dev = {
     sku_name     = "S0"
     enclave_type = "VBS"
 
-    resource_group_name = "rg-02"
+    resource_group_name = "backend-rg"
     sql_server_name     = "devsqlserver123456789"
 
   }
@@ -137,7 +137,7 @@ nsg_dev = {
   nsg-01 = {
     name                = "nsg-01"
     location            = "australiaeast"
-    resource_group_name = "rg-02"
+    resource_group_name = "backend-rg"
 
     sec_rules = {
       allow-ssh = {
@@ -183,7 +183,7 @@ kv_dev = {
   kv01 = {
     name                       = "devkv123456789"
     location                   = "australiaeast"
-    resource_group_name        = "rg-02"
+    resource_group_name        = "backend-rg"
     sku_name                   = "standard"
     soft_delete_retention_days = 7
     purge_protection_enabled   = false
@@ -194,7 +194,7 @@ kv_secret_dev = {
   secret01 = {
     name = "practicewithimran"
     # value                = "Pakistan1947*"
-    resource_group_name = "rg-02"
+    resource_group_name = "backend-rg"
     key_vault_name      = "devkv123456789"
   }
 }
