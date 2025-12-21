@@ -1,7 +1,11 @@
 trigger:
-- main
+  branches:
+   include:
+    - main
+    - feature/*
 
-pool: AgentPoolForMe
+pool: 
+  name: 'AgentPoolForMe'
 
 stages:
 - stage: Terraform_Infra_scanning
@@ -19,65 +23,50 @@ stages:
       inputs:
         version: 'v1.26.0'
         dir: '$(System.DefaultWorkingDirectory)'
-
-- stage: Terrafrom_Plan_Dev
-  displayName: 'Terraform Plan Dev Environment'
-  dependsOn: Terraform_Infra_scanning
-
-  jobs:
-  - job: Terraform_Plan_Dev_Job
-    displayName: 'Terraform Plan Dev Job'
-    steps:
-    - task: TerraformInstaller@01
+    - task: cmdline@2
+      displayName: TFLint
       inputs:
-        terraformVersion: 'latest'
-
-    - task: TerraformTask@5
-      displayName: 'Terraform Init Dev'
+        script: tflint --chdir=. --format=junit > tflint-report.xml
+        workingDirectory: '$(System.DefaultWorkingDirectory)'
+    - task: PublishTestResults@2
+      displayName: 'Publish TFLint Results'
       inputs:
-        provider: 'azurerm'
-        command: 'init'
-        workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\dev'
-        backendServiceArm: 'fedService'
-        backendAzureRmResourceGroupName: 'backend-rg'
-        backendAzureRmStorageAccountName: 'backenddevstorage'
-        backendAzureRmContainerName: 'backendcontainer'
-        backendAzureRmKey: 'dev.terraform.tfstate'
+        testResultsFormat: 'JUnit'
+        testResultsFiles: '**/tflint-report.xml'
+        failTaskOnFailedTests: false
 
-    - task: TerraformTask@5
-      displayName: 'Terraform Plan Dev'
-      inputs:
-        provider: 'azurerm'
-        command: 'plan'
-        workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\dev'
-        environmentServiceNameAzureRM: 'fedService'
+# - stage: Terrafrom_Plan_Dev
+#   displayName: 'Terraform Plan Dev Environment'
+#   dependsOn: Terraform_Infra_scanning
 
-  - job: Dummy_Terraform_Plan_Dev_Job
-    displayName: 'Dummy_Terraform_Plan_Dev_Job'
-    steps:
-    - task: TerraformInstaller@01
-      inputs:
-        terraformVersion: 'latest'
+#   jobs:
+#   - job: Terraform_Plan_Dev_Job
+#     displayName: 'Terraform Plan Dev Job'
+#     steps:
+#     - task: TerraformInstaller@01
+#       inputs:
+#         terraformVersion: 'latest'
 
-    - task: TerraformTask@5
-      displayName: 'Dummy_Terraform Init Dev'
-      inputs:
-        provider: 'azurerm'
-        command: 'init'
-        workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\dev'
-        backendServiceArm: 'fedService'
-        backendAzureRmResourceGroupName: 'backend-rg'
-        backendAzureRmStorageAccountName: 'backenddevstorage'
-        backendAzureRmContainerName: 'backendcontainer'
-        backendAzureRmKey: 'dev.terraform.tfstate'
+#     - task: TerraformTask@5
+#       displayName: 'Terraform Init Dev'
+#       inputs:
+#         provider: 'azurerm'
+#         command: 'init'
+#         workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\dev'
+#         backendServiceArm: 'fedService'
+#         backendAzureRmResourceGroupName: 'backend-rg'
+#         backendAzureRmStorageAccountName: 'backenddevstorage'
+#         backendAzureRmContainerName: 'backendcontainer'
+#         backendAzureRmKey: 'dev.terraform.tfstate'
 
-    - task: TerraformTask@5
-      displayName: 'Dummy_Terraform Plan Dev'
-      inputs:
-        provider: 'azurerm'
-        command: 'plan'
-        workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\dev'
-        environmentServiceNameAzureRM: 'fedService'
+#     - task: TerraformTask@5
+#       displayName: 'Terraform Plan Dev'
+#       inputs:
+#         provider: 'azurerm'
+#         command: 'plan'
+#         workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\dev'
+#         environmentServiceNameAzureRM: 'fedService'
+
 
 # steps: 
 # - task: TerraformInstaller@01
