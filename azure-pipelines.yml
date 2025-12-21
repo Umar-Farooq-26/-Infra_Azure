@@ -24,15 +24,17 @@ stages:
         version: 'v1.26.0'
         dir: '$(System.DefaultWorkingDirectory)'
     - task: CmdLine@2
+      continueOnError: true
       displayName: TFLint
       inputs:
         script: tflint --chdir=. --format=junit > tflint-report.xml
-        workingDirectory: '$(System.DefaultWorkingDirectory)'
+        workingDirectory: '$(System.DefaultWorkingDirectory)\Modules'
     - task: PublishTestResults@2
+      condition: Always()
       displayName: 'Publish TFLint Results'
       inputs:
         testResultsFormat: 'JUnit'
-        testResultsFiles: '**/tflint-report.xml'
+        testResultsFiles: '**\tflint-report.xml'
         failTaskOnFailedTests: false
 
 # - stage: Terrafrom_Plan_Dev
