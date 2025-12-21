@@ -28,7 +28,7 @@ stages:
       displayName: TFLint
       inputs:
         script: tflint --chdir=. --format=junit > tflint-report.xml
-        workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment'
+        workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\dev'
     - task: PublishTestResults@2
       condition: Always()
       displayName: 'Publish TFLint Results'
