@@ -23,7 +23,7 @@ stages:
       inputs:
         version: 'v1.26.0'
         dir: '$(System.DefaultWorkingDirectory)'
-    - task: cmdline@2
+    - task: CmdLine@2
       displayName: TFLint
       inputs:
         script: tflint --chdir=. --format=junit > tflint-report.xml
