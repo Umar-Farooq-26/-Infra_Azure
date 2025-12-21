@@ -20,6 +20,35 @@ stages:
         version: 'v1.26.0'
         dir: '$(System.DefaultWorkingDirectory)'
 
+- stage: Terrafrom_Plan_Dev
+  displayName: 'Terraform Plan Dev Environment'
+  dependsOn: Terraform_Infra_scanning
+  jobs:
+  - job: Terraform_Apply_Dev_Job
+    displayName: 'Terraform Apply Dev Job'
+    steps:
+    - task: TerraformInstaller@01
+      inputs:
+        terraformVersion: 'latest'
+
+    - task: TerraformTask@5
+      inputs:
+        provider: 'azurerm'
+        command: 'init'
+        workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\dev'
+        backendServiceArm: 'fedService'
+        backendAzureRmResourceGroupName: 'backend-rg'
+        backendAzureRmStorageAccountName: 'backenddevstorage'
+        backendAzureRmContainerName: 'backendcontainer'
+        backendAzureRmKey: 'dev.terraform.tfstate'
+
+    - task: TerraformTask@5
+      inputs:
+        provider: 'azurerm'
+        command: 'plan'
+        workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\dev'
+        environmentServiceNameAzureRM: 'fedService'
+
 
 # steps: 
 # - task: TerraformInstaller@01
