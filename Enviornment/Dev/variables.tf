@@ -1,13 +1,34 @@
-variable "resource_group_dev" {}
-variable "storage_account_dev" {}
-variable "vnet_dev" {}
-variable "vm_dev" {}
-variable "nsg_dev" {}
-variable "kv_dev" {}
-variable "kv_secret_dev" {}
+variable "resource_group_dev" {
+    type = map(any)
+}
+variable "storage_account_dev" {
+    type = map(any)
+}
+variable "vnet_dev" {
+    type = map(any)
+}
+variable "vnet_dev" {
+    type = map(any)
+}
+variable "vm_dev" {
+    type = map(any)
+}
+variable "nsg_dev" {
+    type = map(any)
+}
+variable "kv_dev" {
+    type = map(any)
+}
+variable "kv_secret_dev" {
+    type = map(any)
+}
 
-variable "sql_server_dev" {}
+variable "sql_server_dev" {
+    type = map(any)
+}
 
-variable "sql_database_dev" {}
+variable "sql_database_dev" {
+    type = map(any)
+}
 
 # variable "storage_container_dev" {}
