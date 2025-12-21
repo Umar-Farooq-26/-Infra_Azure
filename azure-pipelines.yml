@@ -3,30 +3,48 @@ trigger:
 
 pool: AgentPoolForMe
 
-steps: 
-- task: TerraformInstaller@01
-  inputs:
-    terraformVersion: 'latest'
+stages:
+- stage: Terraform_Infra_scanning
+  displayName: 'Terraform Infra Scanning'
+  jobs: 
+  - job: Terraform_Infra_Scanning_Job
+    displayName: 'Terraform Infra Scanning Job'
+    steps:
+    - task: TerraformInstaller@01
+      inputs:
+        terraformVersion: 'latest'
 
-- task: TerraformTask@5
-  inputs:
-    provider: 'azurerm'
-    command: 'init'
-    workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\dev'
-    backendServiceArm: 'fedService'
-    backendAzureRmResourceGroupName: 'backend-rg'
-    backendAzureRmStorageAccountName: 'backenddevstorage'
-    backendAzureRmContainerName: 'backendcontainer'
-    backendAzureRmKey: 'dev.terraform.tfstate'
-- task: TerraformTask@5
-  inputs:
-    provider: 'azurerm'
-    command: 'plan'
-    workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\dev'
-    environmentServiceNameAzureRM: 'fedService'
-- task: TerraformTask@5
-  inputs:
-    provider: 'azurerm'
-    command: 'apply'
-    workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\dev'
-    environmentServiceNameAzureRM: 'fedService'
+    - task: tfsec@1
+      displayName: tfsec (Scanning)
+      inputs:
+        version: 'v1.26.0'
+        dir: '$(System.DefaultWorkingDirectory)'
+
+
+# steps: 
+# - task: TerraformInstaller@01
+#   inputs:
+#     terraformVersion: 'latest'
+
+# - task: TerraformTask@5
+#   inputs:
+#     provider: 'azurerm'
+#     command: 'init'
+#     workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\dev'
+#     backendServiceArm: 'fedService'
+#     backendAzureRmResourceGroupName: 'backend-rg'
+#     backendAzureRmStorageAccountName: 'backenddevstorage'
+#     backendAzureRmContainerName: 'backendcontainer'
+#     backendAzureRmKey: 'dev.terraform.tfstate'
+# - task: TerraformTask@5
+#   inputs:
+#     provider: 'azurerm'
+#     command: 'plan'
+#     workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\dev'
+#     environmentServiceNameAzureRM: 'fedService'
+# - task: TerraformTask@5
+#   inputs:
+#     provider: 'azurerm'
+#     command: 'apply'
+#     workingDirectory: '$(System.DefaultWorkingDirectory)\Enviornment\dev'
+#     environmentServiceNameAzureRM: 'fedService'

@@ -1,5 +1,4 @@
 
-
 resource "azurerm_storage_account" "my_storage_account" {
     for_each = var.my_storage_account
 
