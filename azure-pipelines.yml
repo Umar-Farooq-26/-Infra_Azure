@@ -50,7 +50,7 @@ stages:
       displayName: 'Publish CheckOv Results'
       inputs:
         testResultsFormat: 'JUnit'
-        testResultsFiles: '$(Agent.TempDirectory)/*.xml'
+        testResultsFiles: '$(Agent.TempDirectory)/checkov.xml'
         failTaskOnFailedTests: false
         searchFolder: '$(Agent.TempDirectory)'
         testRunTitle: 'CheckOv Scan Results'
