@@ -28,7 +28,7 @@ stages:
       continueOnError: true
       displayName: TFLint
       inputs:
-        script: 'tflint --format=junit > $(Agent.TempDirectory)/tflint-report.xml'
+        script: 'tflint --chdir=. --format=junit > $(Agent.TempDirectory)/tflint-report.xml'
         workingDirectory: '$(System.DefaultWorkingDirectory)/Environment/Dev' #point to be noted, will discuss later
     - task: PublishTestResults@2
       condition: Always()
@@ -43,14 +43,14 @@ stages:
       displayName: CheckOv Scan
       condition: Always()
       inputs:
-        script: 'checkov -d . --output junitxml --output-file-path "$(Agent.TempDirectory)/checkov.xml"'
+        script: 'checkov -d . --output junitxml --output-file-path $(Agent.TempDirectory)/'
         workingDirectory: '$(System.DefaultWorkingDirectory)'
     - task: PublishTestResults@2
       condition: Always()
       displayName: 'Publish CheckOv Results'
       inputs:
         testResultsFormat: 'JUnit'
-        testResultsFiles: '$(Agent.TempDirectory)/checkov.xml'
+        testResultsFiles: '$(Agent.TempDirectory)/*.xml'
         failTaskOnFailedTests: false
         searchFolder: '$(Agent.TempDirectory)'
         testRunTitle: 'CheckOv Scan Results'
