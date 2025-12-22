@@ -56,7 +56,7 @@ stages:
             inputs:
               script: |
                 tflint --format=junit > "$(Common.TestResultsDirectory)/tflint-results.xml"
-              workingDirectory: '$(work_dir/Environment/Dev)'
+              workingDirectory: '$(work_dir)/Environment/Dev'
 
           - task: PublishTestResults@2
             condition: Always()
