@@ -47,7 +47,7 @@ stages:
           continueOnError: true
           inputs:
             script: 'tflint --chdir=. --format=junit > $(Agent.TempDirectory)/tflint-results.xml'
-            workingDirectory: '$(work_dir)/Environment/dev'
+            workingDirectory: '$(work_dir)/Environment/Dev'
 
         - task: PublishTestResults@2
           condition: Always()
