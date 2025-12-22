@@ -36,7 +36,7 @@ stages:
             continueOnError: true
             inputs:
               script: |
-                checkov -d "$(work_dir)" -o junitxml --output-file-path "$(Common.TestResultsDirectory)/"
+                checkov -d . -o junitxml --output-file-path "$(Common.TestResultsDirectory)/"
               workingDirectory: '$(work_dir)'
 
           - task: PublishTestResults@2
