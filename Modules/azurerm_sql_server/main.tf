@@ -22,7 +22,7 @@ resource "azurerm_key_vault_secret" "sql_admin_password" {
     name         = "${each.value.name}-sql-admin-password"
     value        = random_password.sql_server_password[each.key].result
     key_vault_id = data.azurerm_key_vault.ky_data[each.key].id
-  
+    content_type = "password"
 }
 
 resource "azurerm_mssql_server" "sql_server" {
