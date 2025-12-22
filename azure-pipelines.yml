@@ -31,13 +31,13 @@ stages:
           displayName: checkov
           condition: Always()
           inputs:
-            script: 'checkov -d . -o junitxml --output-file-path $(Agent.TempDirectory)/'
+            script: 'checkov -d . -o junitxml --output-file-path $(Common.TestResultsDirectory)/'
             workingDirectory: '$(work_dir)'
         - task: PublishTestResults@2
           condition: Always()
           inputs:
             testResultsFormat: 'JUnit'
-            testResultsFiles: '$(Agent.TempDirectory)/*.xml'
+            testResultsFiles: '$(Common.TestResultsDirectory)/*.xml'
             searchFolder: '$(work_dir)'
             testRunTitle: 'cehckov results'
 
@@ -46,14 +46,14 @@ stages:
           condition: Always()
           continueOnError: true
           inputs:
-            script: 'tflint --chdir=. --format=junit > $(Agent.TempDirectory)/tflint-results.xml'
+            script: 'tflint --chdir=. --format=junit > $(Common.TestResultsDirectory)/tflint-results.xml'
             workingDirectory: '$(work_dir)/Environment/Dev'
 
         - task: PublishTestResults@2
           condition: Always()
           displayName: 'Publish tflint results'
           inputs:
-            testResultsFiles: '$(Agent.TempDirectory)/tflint-results.xml'
+            testResultsFiles: '$(Common.TestResultsDirectory)/tflint-results.xml'
             testResultsFormat: 'JUnit'
             testRunTitle: TFlint results
             failTaskOnFailedTests: false
