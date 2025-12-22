@@ -1,8 +1,8 @@
 trigger:
   branches:
-   include:
-    - main
-    - feature/*
+    include:
+      - main
+      - feature/*
 
 pool: 
   name: 'AgentPoolForMe'
@@ -11,52 +11,68 @@ variables:
   work_dir: '$(System.DefaultWorkingDirectory)'
 
 stages:
-  - stage: TerraformInitandPlan
-    displayName: "Terraform init and plan"
+  - stage: TerraformInfraScanning
+    displayName: "Terraform Infra Scanning"
     jobs:
-      - job: InitAndPlanJob
-        displayName: "init and plan job"
+      - job: ScanJob
+        displayName: "Terraform Scan Job"
         steps:
-        - task: TerraformInstaller@1
-          inputs:
-            terraformVersion: 'latest'
-        
-        - task: tfsec@1
-          displayName: 'tfsec scan'
-          inputs:
-            workingDirectory: '$(work_dir)/Environment/Dev'
-            version: v1.26.0
+          # Install Terraform
+          - task: TerraformInstaller@1
+            inputs:
+              terraformVersion: 'latest'
 
-        - task: CmdLine@2
-          displayName: checkov
-          condition: Always()
-          inputs:
-            script: 'checkov -d . -o junitxml --output-file-path $(Common.TestResultsDirectory)/'
-            workingDirectory: '$(work_dir)'
-        - task: PublishTestResults@2
-          condition: Always()
-          inputs:
-            testResultsFormat: 'JUnit'
-            testResultsFiles: '$(Common.TestResultsDirectory)/*.xml'
-            searchFolder: '$(work_dir)'
-            testRunTitle: 'cehckov results'
+          # tfsec scan
+          - task: tfsec@1
+            displayName: 'tfsec Scan'
+            inputs:
+              workingDirectory: '$(work_dir)'
+              version: v1.26.0
 
-        - task: cmdline@2
-          displayName: tflint
-          condition: Always()
-          continueOnError: true
-          inputs:
-            script: 'tflint --chdir=. --format=junit > $(Common.TestResultsDirectory)/tflint-results.xml'
-            workingDirectory: '$(work_dir)/Environment/Dev'
+          # Checkov scan
+          - task: CmdLine@2
+            displayName: Checkov Scan
+            condition: Always()
+            continueOnError: true
+            inputs:
+              script: |
+                checkov -d "$(work_dir)" -o junitxml --output-file-path "$(Common.TestResultsDirectory)/checkov.xml"
+                if (-Not (Test-Path "$(Common.TestResultsDirectory)/checkov.xml")) {
+                    "<testsuites></testsuites>" | Out-File "$(Common.TestResultsDirectory)/checkov.xml" -Encoding UTF8
+                }
+              workingDirectory: '$(work_dir)'
 
-        - task: PublishTestResults@2
-          condition: Always()
-          displayName: 'Publish tflint results'
-          inputs:
-            testResultsFiles: '$(Common.TestResultsDirectory)/tflint-results.xml'
-            testResultsFormat: 'JUnit'
-            testRunTitle: TFlint results
-            failTaskOnFailedTests: false
+          - task: PublishTestResults@2
+            condition: Always()
+            displayName: 'Publish Checkov Results'
+            inputs:
+              testResultsFormat: 'JUnit'
+              testResultsFiles: '$(Common.TestResultsDirectory)/checkov.xml'
+              failTaskOnFailedTests: false
+              testRunTitle: 'Checkov Scan Results'
+
+          # TFLint scan
+          - task: CmdLine@2
+            displayName: TFLint Scan
+            condition: Always()
+            continueOnError: true
+            inputs:
+              script: |
+                tflint --format=junit > "$(Common.TestResultsDirectory)/tflint-results.xml"
+                if (-Not (Test-Path "$(Common.TestResultsDirectory)/tflint-results.xml")) {
+                    "<testsuites></testsuites>" | Out-File "$(Common.TestResultsDirectory)/tflint-results.xml" -Encoding UTF8
+                }
+              workingDirectory: '$(work_dir)'
+
+          - task: PublishTestResults@2
+            condition: Always()
+            displayName: 'Publish TFLint Results'
+            inputs:
+              testResultsFormat: 'JUnit'
+              testResultsFiles: '$(Common.TestResultsDirectory)/tflint-results.xml'
+              failTaskOnFailedTests: false
+              testRunTitle: 'TFLint Scan Results'
+
  
 
 # - stage: Terrafrom_Plan_Dev
