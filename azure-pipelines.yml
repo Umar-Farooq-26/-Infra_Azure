@@ -36,10 +36,7 @@ stages:
             continueOnError: true
             inputs:
               script: |
-                checkov -d "$(work_dir)" -o junitxml --output-file-path "$(Common.TestResultsDirectory)/checkov.xml"
-                if (-Not (Test-Path "$(Common.TestResultsDirectory)/checkov.xml")) {
-                    "<testsuites></testsuites>" | Out-File "$(Common.TestResultsDirectory)/checkov.xml" -Encoding UTF8
-                }
+                checkov -d "$(work_dir)" -o junitxml --output-file-path "$(Common.TestResultsDirectory)/"
               workingDirectory: '$(work_dir)'
 
           - task: PublishTestResults@2
@@ -47,7 +44,7 @@ stages:
             displayName: 'Publish Checkov Results'
             inputs:
               testResultsFormat: 'JUnit'
-              testResultsFiles: '$(Common.TestResultsDirectory)/checkov.xml'
+              testResultsFiles: '$(Common.TestResultsDirectory)/*.xml'
               failTaskOnFailedTests: false
               testRunTitle: 'Checkov Scan Results'
 
@@ -59,9 +56,6 @@ stages:
             inputs:
               script: |
                 tflint --format=junit > "$(Common.TestResultsDirectory)/tflint-results.xml"
-                if (-Not (Test-Path "$(Common.TestResultsDirectory)/tflint-results.xml")) {
-                    "<testsuites></testsuites>" | Out-File "$(Common.TestResultsDirectory)/tflint-results.xml" -Encoding UTF8
-                }
               workingDirectory: '$(work_dir)'
 
           - task: PublishTestResults@2
