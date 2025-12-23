@@ -1,3 +1,11 @@
+parameters:
+  - name: Environment
+    displayName: 'Environment Dev/Production'
+    type: string
+    values:
+      -dev
+      -prod
+      
 trigger:
   branches:
     include:
@@ -11,121 +19,91 @@ variables:
   work_dir: '$(System.DefaultWorkingDirectory)'
 
 stages:
-  - stage: TerraformInfraScanning
-    displayName: "Terraform Infra Scanning"
+  - stage: Terraform_Plan_Dev
+    displayName: 'Terraform init, plan Dev Environment'
     jobs:
-      - job: ScanJob
-        displayName: "Terraform Scan Job"
-        steps:
-          # Install Terraform
-          - task: TerraformInstaller@1
-            inputs:
-              terraformVersion: 'latest'
+    - job: Terraform_Init
+      displayName: 'Terraform Init Environment'
+      steps:
+        # Install Terraform
+      - task: TerraformInstaller@1
+        inputs:
+          terraformVersion: 'latest'
+        # Terraform Init
+      - task: TerraformTask@5
+        displayName: 'Terraform Init'
+        inputs:
+          provider: 'azurerm'
+          command: 'init'
+          workingDirectory: '$(work_dir)\Root_Infra\Env'
+          backendServiceArm: 'fedService'
+          backendAzureRmResourceGroupName: 'backend-rg'
+          backendAzureRmStorageAccountName: 'backenddevstorage'
+          backendAzureRmContainerName: 'backendcontainer'
+          backendAzureRmKey: '${{ parameters.Environment }}.terraform.tfstate'
+        # Terraform Plan
+      - task: TerraformTask@5
+        displayName: 'Terraform Plan'
+        inputs:
+          provider: 'azurerm'
+          command: 'plan'
+          commandOptions: --var-file='${{ parameters.Environment }}.terraform.tfvars'
+          workingDirectory: '$(work_dir)\Root_Infra\Env'
+          environmentServiceNameAzureRM: 'fedService'
 
-          # tfsec scan
-          - task: tfsec@1
-            displayName: 'tfsec Scan'
-            inputs:
-              workingDirectory: '$(work_dir)'
-              version: v1.26.0
+# stages:
+#   - stage: TerraformInfraScanning
+#     displayName: "Terraform Infra Scanning"
+#     jobs:
+#       - job: ScanJob
+#         displayName: "Terraform Scan Job"
+#         steps:
+#           # Install Terraform
+#           - task: TerraformInstaller@1
+#             inputs:
+#               terraformVersion: 'latest'
 
-          # Checkov scan
-          - task: CmdLine@2
-            displayName: Checkov Scan
-            condition: Always()
-            continueOnError: true
-            inputs:
-              script: |
-                checkov -d . -o junitxml --output-file-path "$(Agent.TempDirectory)/"
-              workingDirectory: '$(work_dir)'
+#           # tfsec scan
+#           - task: tfsec@1
+#             displayName: 'tfsec Scan'
+#             inputs:
+#               workingDirectory: '$(work_dir)'
+#               version: v1.26.0
 
-          - task: PublishTestResults@2
-            condition: Always()
-            displayName: 'Publish Checkov Results'
-            inputs:
-              testResultsFormat: 'JUnit'
-              testResultsFiles: '$(Agent.TempDirectory)/*.xml'
-              failTaskOnFailedTests: false
-              testRunTitle: 'Checkov Scan Results'
+#           # Checkov scan
+#           - task: CmdLine@2
+#             displayName: Checkov Scan
+#             condition: Always()
+#             continueOnError: true
+#             inputs:
+#               script: |
+#                 checkov -d . -o junitxml --output-file-path "$(Agent.TempDirectory)/"
+#               workingDirectory: '$(work_dir)'
 
-          # TFLint scan
-          - task: CmdLine@2
-            displayName: TFLint Scan
-            condition: Always()
-            continueOnError: true
-            inputs:
-              script: |
-                tflint --format=junit > "$(Agent.TempDirectory)/tflint-results.xml"
-              workingDirectory: '$(work_dir)/Environment/Dev'
+#           - task: PublishTestResults@2
+#             condition: Always()
+#             displayName: 'Publish Checkov Results'
+#             inputs:
+#               testResultsFormat: 'JUnit'
+#               testResultsFiles: '$(Agent.TempDirectory)/*.xml'
+#               failTaskOnFailedTests: false
+#               testRunTitle: 'Checkov Scan Results'
 
-          - task: PublishTestResults@2
-            condition: Always()
-            displayName: 'Publish TFLint Results'
-            inputs:
-              testResultsFormat: 'JUnit'
-              testResultsFiles: '$(Agent.TempDirectory)/tflint-results.xml'
-              failTaskOnFailedTests: false
-              testRunTitle: 'TFLint Scan Results'
+#           # TFLint scan
+#           - task: CmdLine@2
+#             displayName: TFLint Scan
+#             condition: Always()
+#             continueOnError: true
+#             inputs:
+#               script: |
+#                 tflint --format=junit > "$(Agent.TempDirectory)/tflint-results.xml"
+#               workingDirectory: '$(work_dir)/Environment/Dev'
 
- 
-
-# - stage: Terrafrom_Plan_Dev
-#   displayName: 'Terraform Plan Dev Environment'
-#   dependsOn: Terraform_Infra_scanning
-
-#   jobs:
-#   - job: Terraform_Plan_Dev_Job
-#     displayName: 'Terraform Plan Dev Job'
-#     steps:
-#     - task: TerraformInstaller@01
-#       inputs:
-#         terraformVersion: 'latest'
-
-#     - task: TerraformTask@5
-#       displayName: 'Terraform Init Dev'
-#       inputs:
-#         provider: 'azurerm'
-#         command: 'init'
-#         workingDirectory: 'work_dir\Enviornment\dev'
-#         backendServiceArm: 'fedService'
-#         backendAzureRmResourceGroupName: 'backend-rg'
-#         backendAzureRmStorageAccountName: 'backenddevstorage'
-#         backendAzureRmContainerName: 'backendcontainer'
-#         backendAzureRmKey: 'dev.terraform.tfstate'
-
-#     - task: TerraformTask@5
-#       displayName: 'Terraform Plan Dev'
-#       inputs:
-#         provider: 'azurerm'
-#         command: 'plan'
-#         workingDirectory: 'work_dir\Enviornment\dev'
-#         environmentServiceNameAzureRM: 'fedService'
-
-
-# steps: 
-# - task: TerraformInstaller@01
-#   inputs:
-#     terraformVersion: 'latest'
-
-# - task: TerraformTask@5
-#   inputs:
-#     provider: 'azurerm'
-#     command: 'init'
-#     workingDirectory: 'work_dir\Enviornment\dev'
-#     backendServiceArm: 'fedService'
-#     backendAzureRmResourceGroupName: 'backend-rg'
-#     backendAzureRmStorageAccountName: 'backenddevstorage'
-#     backendAzureRmContainerName: 'backendcontainer'
-#     backendAzureRmKey: 'dev.terraform.tfstate'
-# - task: TerraformTask@5
-#   inputs:
-#     provider: 'azurerm'
-#     command: 'plan'
-#     workingDirectory: 'work_dir\Enviornment\dev'
-#     environmentServiceNameAzureRM: 'fedService'
-# - task: TerraformTask@5
-#   inputs:
-#     provider: 'azurerm'
-#     command: 'apply'
-#     workingDirectory: 'work_dir\Enviornment\dev'
-#     environmentServiceNameAzureRM: 'fedService'
+#           - task: PublishTestResults@2
+#             condition: Always()
+#             displayName: 'Publish TFLint Results'
+#             inputs:
+#               testResultsFormat: 'JUnit'
+#               testResultsFiles: '$(Agent.TempDirectory)/tflint-results.xml'
+#               failTaskOnFailedTests: false
+#               testRunTitle: 'TFLint Scan Results'
