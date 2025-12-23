@@ -35,7 +35,7 @@ stages:
         inputs:
           provider: 'azurerm'
           command: 'init'
-          workingDirectory: '$(work_dir)\Root_Infra\Env'
+          workingDirectory: '$(work_dir)/Root_Infra/Env'
           backendServiceArm: 'fedService'
           backendAzureRmResourceGroupName: 'backend-rg'
           backendAzureRmStorageAccountName: 'backenddevstorage'
@@ -47,8 +47,9 @@ stages:
         inputs:
           provider: 'azurerm'
           command: 'plan'
+
           commandOptions: --var-file='${{ parameters.Environment }}.tfvars'
-          workingDirectory: '$(work_dir)\Root_Infra\Env'
+          workingDirectory: '$(work_dir)/Root_Infra/Env'
           environmentServiceNameAzureRM: 'fedService'
 
 # stages:
