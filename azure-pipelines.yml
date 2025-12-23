@@ -3,8 +3,8 @@ parameters:
     displayName: 'Environment Dev/Production'
     type: string
     values:
-      -dev
-      -prod
+      - dev
+      - prod
       
 trigger:
   branches:
