@@ -40,14 +40,14 @@ stages:
           backendAzureRmResourceGroupName: 'backend-rg'
           backendAzureRmStorageAccountName: 'backenddevstorage'
           backendAzureRmContainerName: 'backendcontainer'
-          backendAzureRmKey: '${{ parameters.Environment }}.terraform.tfstate'
+          backendAzureRmKey: '${{ parameters.Environment }}.tfstate'
         # Terraform Plan
       - task: TerraformTask@5
         displayName: 'Terraform Plan'
         inputs:
           provider: 'azurerm'
           command: 'plan'
-          commandOptions: --var-file='${{ parameters.Environment }}.terraform.tfvars'
+          commandOptions: --var-file='${{ parameters.Environment }}.tfvars'
           workingDirectory: '$(work_dir)\Root_Infra\Env'
           environmentServiceNameAzureRM: 'fedService'
 
