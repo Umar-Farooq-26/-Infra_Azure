@@ -29,9 +29,9 @@ stages:
         displayName: "Pre-Commit Jobs"
         steps:
           # Install Terraform
-          # - task: TerraformInstaller@1
-          #   inputs:
-          #     terraformVersion: 'latest'
+          - task: TerraformInstaller@1
+            inputs:
+              terraformVersion: 'latest'
 
           # Terraform validate
           - task: TerraformTask@5
