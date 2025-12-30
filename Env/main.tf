@@ -1,5 +1,5 @@
 module "RG" {
-  source = "../../Modules/azurerm_resource_group"
+  source = "../Modules/azurerm_resource_group"
 
   resource_group = var.resource_group_dev
 }
@@ -14,7 +14,7 @@ module "RG" {
 # }
 
 module "vnet" {
-  source = "../../Modules/azurerm_virtual_network"
+  source = "../Modules/azurerm_virtual_network"
 
   depends_on = [module.RG]
 
