@@ -22,31 +22,13 @@ variables:
 
 
 stages:
+  # Pre-Commit Terraform Scan Stage
   - stage: PreCommit_Terraform_Scan
     displayName: "Pre-Commit Terraform Scan"
     jobs:
       - job: ScanJob
         displayName: "Pre-Commit Jobs"
         steps:
-          # Install Terraform
-          - task: TerraformInstaller@1
-            inputs:
-              terraformVersion: 'latest'
-
-          # Terraform validate
-          - task: TerraformTask@5
-            displayName: 'Terraform Validate'
-            inputs:
-              provider: 'azurerm'
-              command: 'validate'
-              workingDirectory: '$(work_dir)/Env'
-          #Terraform fmt
-          - task: TerraformTask@5
-            displayName: 'Terraform Fmt'
-            inputs:
-              provider: 'azurerm'
-              command: 'fmt'
-              workingDirectory: '$(work_dir)/Env'
           # tfsec scan
           - task: tfsec@1
             displayName: 'tfsec Scan'
@@ -90,6 +72,7 @@ stages:
               testResultsFiles: '$(Agent.TempDirectory)/tflint-results.xml'
               failTaskOnFailedTests: false
               testRunTitle: 'TFLint Scan Results'
+
   # Cost & Impact Assessment Stage
   - stage: costStage
     displayName: Cost & Impact Assessment Stage
@@ -102,6 +85,8 @@ stages:
             targetType: 'inline'
             script: 'infracost breakdown --path=.'
             workingDirectory: '$(work_dir)/Env'
+
+   # Terraform Plan Stage         
   - stage: Terraform_Plan
     displayName: 'Terraform init, plan Dev Environment'
     jobs:
@@ -124,6 +109,23 @@ stages:
           backendAzureRmStorageAccountName: 'backenddevstorage'
           backendAzureRmContainerName: 'backendcontainer'
           backendAzureRmKey: '${{ parameters.Environment }}.tfstate'
+
+      # Terraform validate
+      - task: TerraformTask@5
+        displayName: 'Terraform Validate'
+        inputs:
+          provider: 'azurerm'
+          command: 'validate'
+          workingDirectory: '$(work_dir)/Env'
+
+      #Terraform fmt
+      - task: TerraformTask@5
+        displayName: 'Terraform Fmt'
+        inputs:
+          provider: 'azurerm'
+          command: 'fmt'
+          workingDirectory: '$(work_dir)/Env'
+
         # Terraform Plan
       - task: TerraformTask@5
         displayName: 'Terraform Plan'
