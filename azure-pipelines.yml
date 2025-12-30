@@ -19,8 +19,90 @@ pool:
 variables:
   work_dir: '$(System.DefaultWorkingDirectory)'
 
+
+
 stages:
-  - stage: Terraform_Plan_Dev
+  - stage: PreCommit_Terraform_Scan
+    displayName: "Pre-Commit Terraform Scan"
+    jobs:
+      - job: ScanJob
+        displayName: "Pre-Commit Jobs"
+        steps:
+          # Install Terraform
+          # - task: TerraformInstaller@1
+          #   inputs:
+          #     terraformVersion: 'latest'
+
+          # Terraform validate
+          - task: TerraformTask@5
+            displayName: 'Terraform Validate'
+            inputs:
+              provider: 'azurerm'
+              command: 'validate'
+              workingDirectory: '$(work_dir)/Env'
+          #Terraform fmt
+          - task: TerraformTask@5
+            displayName: 'Terraform Fmt'
+            inputs:
+              provider: 'azurerm'
+              command: 'fmt'
+              workingDirectory: '$(work_dir)/Env'
+          # tfsec scan
+          - task: tfsec@1
+            displayName: 'tfsec Scan'
+            inputs:
+              workingDirectory: '$(work_dir)'
+              version: v1.26.0
+          # Checkov scan
+          - task: CmdLine@2
+            displayName: Checkov Scan
+            condition: Always()
+            continueOnError: true
+            inputs:
+              script: |
+                checkov -d . -o junitxml --output-file-path "$(Agent.TempDirectory)/"
+              workingDirectory: '$(work_dir)'
+
+          - task: PublishTestResults@2
+            condition: Always()
+            displayName: 'Publish Checkov Results'
+            inputs:
+              testResultsFormat: 'JUnit'
+              testResultsFiles: '$(Agent.TempDirectory)/*.xml'
+              failTaskOnFailedTests: false
+              testRunTitle: 'Checkov Scan Results'
+
+          # TFLint scan
+          - task: CmdLine@2
+            displayName: TFLint Scan
+            condition: Always()
+            continueOnError: true
+            inputs:
+              script: |
+                tflint --format=junit > "$(Agent.TempDirectory)/tflint-results.xml"
+              workingDirectory: '$(work_dir)/Env'
+
+          - task: PublishTestResults@2
+            condition: Always()
+            displayName: 'Publish TFLint Results'
+            inputs:
+              testResultsFormat: 'JUnit'
+              testResultsFiles: '$(Agent.TempDirectory)/tflint-results.xml'
+              failTaskOnFailedTests: false
+              testRunTitle: 'TFLint Scan Results'
+  # Cost & Impact Assessment Stage
+  - stage: costStage
+    displayName: Cost & Impact Assessment Stage
+    jobs: 
+     - job: InfraCost
+       displayName: InfraCost
+       steps:
+        - task: PowerShell@2
+          inputs:
+            targetType: 'inline'
+            script: 'infracost breakdown --path=.'
+            workingDirectory: '$(work_dir)/Env'
+  - stage: Terraform_Plan
     displayName: 'Terraform init, plan Dev Environment'
     jobs:
     - job: Terraform_Init
@@ -53,59 +135,7 @@ stages:
           workingDirectory: '$(work_dir)/Env'
           environmentServiceNameAzureRM: 'fedService'
 
-# stages:
-#   - stage: TerraformInfraScanning
-#     displayName: "Terraform Infra Scanning"
-#     jobs:
-#       - job: ScanJob
-#         displayName: "Terraform Scan Job"
-#         steps:
-#           # Install Terraform
-#           - task: TerraformInstaller@1
-#             inputs:
-#               terraformVersion: 'latest'
+  - stage: Terraform_Apply
 
-#           # tfsec scan
-#           - task: tfsec@1
-#             displayName: 'tfsec Scan'
-#             inputs:
-#               workingDirectory: '$(work_dir)'
-#               version: v1.26.0
 
-#           # Checkov scan
-#           - task: CmdLine@2
-#             displayName: Checkov Scan
-#             condition: Always()
-#             continueOnError: true
-#             inputs:
-#               script: |
-#                 checkov -d . -o junitxml --output-file-path "$(Agent.TempDirectory)/"
-#               workingDirectory: '$(work_dir)'
 
-#           - task: PublishTestResults@2
-#             condition: Always()
-#             displayName: 'Publish Checkov Results'
-#             inputs:
-#               testResultsFormat: 'JUnit'
-#               testResultsFiles: '$(Agent.TempDirectory)/*.xml'
-#               failTaskOnFailedTests: false
-#               testRunTitle: 'Checkov Scan Results'
-
-#           # TFLint scan
-#           - task: CmdLine@2
-#             displayName: TFLint Scan
-#             condition: Always()
-#             continueOnError: true
-#             inputs:
-#               script: |
-#                 tflint --format=junit > "$(Agent.TempDirectory)/tflint-results.xml"
-#               workingDirectory: '$(work_dir)/Environment/Dev'
-
-#           - task: PublishTestResults@2
-#             condition: Always()
-#             displayName: 'Publish TFLint Results'
-#             inputs:
-#               testResultsFormat: 'JUnit'
-#               testResultsFiles: '$(Agent.TempDirectory)/tflint-results.xml'
-#               failTaskOnFailedTests: false
-#               testRunTitle: 'TFLint Scan Results'
