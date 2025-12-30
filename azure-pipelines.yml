@@ -48,7 +48,7 @@ stages:
           provider: 'azurerm'
           command: 'plan'
 
-          commandOptions:  '-var-file=${{parameters.environment}}.tfvars'
+          commandOptions:  '-var-file=${{ parameters.environment }}.tfvars'
           workingDirectory: '$(work_dir)/Env'
           environmentServiceNameAzureRM: 'fedService'
 
