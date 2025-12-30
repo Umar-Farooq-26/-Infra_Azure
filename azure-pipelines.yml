@@ -102,7 +102,7 @@ stages:
             targetType: 'inline'
             script: 'infracost breakdown --path=.'
             workingDirectory: '$(work_dir)/Env'
-  # - stage: Terraform_Plan
+  - stage: Terraform_Plan
     displayName: 'Terraform init, plan Dev Environment'
     jobs:
     - job: Terraform_Init
