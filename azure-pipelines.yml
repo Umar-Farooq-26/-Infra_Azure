@@ -153,4 +153,40 @@ stages:
           - task: ManualValidation@1
             inputs:
               notifyUsers: 'umarfarooq1234@gmail.com'
-  # - stage: Terraform_Apply
+    
+    # Terraform Apply Stage
+  - stage: Terraform_Apply
+    dependsOn: Manual_Approval
+    displayName: 'Terraform Apply Dev Environment'
+    jobs:
+    - job: Terraform_Apply_Job
+      displayName: 'Terraform Apply Job'
+      steps:
+        # Install Terraform
+      - task: TerraformInstaller@1
+        inputs:
+          terraformVersion: 'latest'
+
+        # Terraform Init
+      - task: TerraformTask@5
+        displayName: 'Terraform Init'
+        inputs:
+          provider: 'azurerm'
+          command: 'init'
+          workingDirectory: '$(work_dir)/Env'
+          backendServiceArm: 'fedService'
+          backendAzureRmResourceGroupName: 'backend-rg'
+          backendAzureRmStorageAccountName: 'backenddevstorage'
+          backendAzureRmContainerName: 'backendcontainer'
+          backendAzureRmKey: '${{ parameters.Environment }}.tfstate'
+
+        # Terraform Apply
+      - task: TerraformTask@5
+        displayName: 'Terraform Apply'
+        inputs:
+          provider: 'azurerm'
+          command: 'apply'
+          commandOptions: '-var-file=${{ parameters.environment }}.tfvars -auto-approve'
+          workingDirectory: '$(work_dir)/Env'
+          environmentServiceNameAzureRM: 'fedService'
+          
