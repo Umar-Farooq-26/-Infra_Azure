@@ -122,11 +122,13 @@ stages:
 
       #Terraform fmt
       - task: TerraformTask@5
-        displayName: 'Terraform Fmt'
+        displayName: 'Terraform fmt'
         inputs:
           provider: 'azurerm'
-          command: 'fmt'
+          command: 'custom'
           workingDirectory: '$(work_dir)/Env'
+          outputTo: 'console'
+          customCommand: 'fmt'
 
         # Terraform Plan
       - task: TerraformTask@5
