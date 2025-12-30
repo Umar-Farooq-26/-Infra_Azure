@@ -126,6 +126,7 @@ stages:
         inputs:
           provider: 'azurerm'
           command: 'custom'
+          environmentServiceNameAzureRM: 'fedService'
           workingDirectory: '$(work_dir)/Env'
           outputTo: 'console'
           customCommand: 'fmt'
