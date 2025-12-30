@@ -20,7 +20,6 @@ variables:
   work_dir: '$(System.DefaultWorkingDirectory)'
 
 
-
 stages:
   # Pre-Commit Terraform Scan Stage
   - stage: PreCommit_Terraform_Scan
@@ -83,8 +82,11 @@ stages:
         - task: PowerShell@2
           inputs:
             targetType: 'inline'
-            script: 'infracost breakdown --path=.'
+            script: |
+              infracost breakdown --path=.
             workingDirectory: '$(work_dir)/Env'
+          env:
+            INFRACOST_API_KEY: $(INFRACOST_API_KEY)
 
    # Terraform Plan Stage         
   - stage: Terraform_Plan
