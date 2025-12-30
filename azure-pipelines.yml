@@ -5,6 +5,7 @@ parameters:
     values:
       - dev
       - prod
+      - test
       
 trigger:
   branches:
