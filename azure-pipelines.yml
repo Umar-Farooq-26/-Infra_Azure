@@ -141,7 +141,8 @@ stages:
           commandOptions:  '-var-file=${{ parameters.environment }}.tfvars'
           workingDirectory: '$(work_dir)/Env'
           environmentServiceNameAzureRM: 'fedService'
-
+          
+  # Manual Approval Stage
   - stage: Manual_Approval
     dependsOn: Terraform_Plan
     displayName: 'Manual Approval before Apply'
