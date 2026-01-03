@@ -21,12 +21,12 @@ module "vnet" {
   vnet-app = var.vnet_dev
 }
 
-# module "vm" {
-#   source = "../../Modules/azurerm_virtual_machine"
+module "vm" {
+  source = "../Modules/azurerm_virtual_machine"
 
-#   depends_on      = [module.RG, module.vnet, module.nsg, module.key_vault]
-#   virtual_machine = var.vm_dev
-# }
+  depends_on      = [module.RG, module.vnet, module.nsg, module.key_vault]
+  virtual_machine = var.vm_dev
+}
 
 # module "sql_server" {
 
@@ -44,25 +44,25 @@ module "vnet" {
 #   sql_databases = var.sql_database_dev
 # }
 
-# module "nsg" {
-#   depends_on = [module.RG]
+module "nsg" {
+  depends_on = [module.RG]
 
-#   source                 = "../../Modules/azurerm_network_security_group"
-#   network_security_group = var.nsg_dev
+  source                 = "../Modules/azurerm_network_security_group"
+  network_security_group = var.nsg_dev
 
-# }
+}
 
-# module "key_vault" {
-#   depends_on = [module.RG]
+module "key_vault" {
+  depends_on = [module.RG]
 
-#   source = "../../Modules/azurerm_keyVault"
-#   kv     = var.kv_dev
-# }
+  source = "../Modules/azurerm_keyVault"
+  kv     = var.kv_dev
+}
 
-# module "key_vault_secret" {
-#   depends_on = [module.RG, module.key_vault]
+module "key_vault_secret" {
+  depends_on = [module.RG, module.key_vault]
 
-#   source    = "../../Modules/azurerm_keyVault_secrets"
-#   kv_secret = var.kv_secret_dev
+  source    = "../Modules/azurerm_keyVault_secrets"
+  kv_secret = var.kv_secret_dev
 
-# }
+}
