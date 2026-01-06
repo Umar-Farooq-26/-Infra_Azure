@@ -7,9 +7,7 @@ variable "storage_account_dev" {
 variable "vnet_dev" {
     type = map(any)
 }
-variable "vnet_dev" {
-    type = map(any)
-}
+
 variable "vm_dev" {
     type = map(any)
 }
