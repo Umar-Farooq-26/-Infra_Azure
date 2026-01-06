@@ -58,6 +58,9 @@ resource "azurerm_key_vault_secret" "vm_linix_password" {
     value        = random_password.vm_password[each.key].result # we will discuss tommorrow
     key_vault_id = data.azurerm_key_vault.umarkv_data[each.key].id # we will discuss tommorrow
   
+    lifecycle {
+    ignore_changes = [value]
+  }
 }
 
 

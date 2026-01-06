@@ -59,10 +59,10 @@ module "key_vault" {
   kv     = var.kv_dev
 }
 
-module "key_vault_secret" {
-  depends_on = [module.RG, module.key_vault]
+# module "key_vault_secret" {
+#   depends_on = [module.RG, module.key_vault]
 
-  source    = "../Modules/azurerm_keyVault_secrets"
-  kv_secret = var.kv_secret_dev
+#   source    = "../Modules/azurerm_keyVault_secrets"
+#   kv_secret = var.kv_secret_dev
 
-}
+# }

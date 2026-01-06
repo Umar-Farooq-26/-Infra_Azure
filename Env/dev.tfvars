@@ -80,7 +80,7 @@ vm_dev = {
     nic_name = "dev-nic-backend"
 
     vm_name        = "dev-vm-backend001"
-    vm_size        = "Standard_B2ats_v2"
+    vm_size        = "Standard_B1s"
     admin_username = "adminuser"
 
     caching              = "ReadWrite"
