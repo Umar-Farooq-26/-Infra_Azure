@@ -1,11 +1,11 @@
-parameters:
-  - name: Environment
-    displayName: 'Environment Dev/Production'
-    type: string
-    values:
-      - dev
-      - prod
-      - test
+# parameters:
+#   - name: Environment
+#     displayName: 'Environment Dev/Production'
+#     type: string
+#     values:
+#       - dev
+#       - prod
+#       - test
       
 trigger:
   branches:
@@ -110,7 +110,7 @@ stages:
           backendAzureRmResourceGroupName: 'backend-rg'
           backendAzureRmStorageAccountName: 'backenddevstorage'
           backendAzureRmContainerName: 'backendcontainer'
-          backendAzureRmKey: '${{ parameters.Environment }}.tfstate'
+          backendAzureRmKey: 'terraform.tfstate'
 
       # Terraform validate
       - task: TerraformTask@5
@@ -137,8 +137,7 @@ stages:
         inputs:
           provider: 'azurerm'
           command: 'plan'
-
-          commandOptions:  '-var-file=${{ parameters.environment }}.tfvars'
+          commandOptions: 'terraform.tfvars -out=tfplan'
           workingDirectory: '$(work_dir)/Env'
           environmentServiceNameAzureRM: 'fedService'
           
@@ -180,7 +179,7 @@ stages:
           backendAzureRmResourceGroupName: 'backend-rg'
           backendAzureRmStorageAccountName: 'backenddevstorage'
           backendAzureRmContainerName: 'backendcontainer'
-          backendAzureRmKey: '${{ parameters.Environment }}.tfstate'
+          backendAzureRmKey: 'terraform.tfstate'
 
         # Terraform Apply
       - task: TerraformTask@5
@@ -188,7 +187,7 @@ stages:
         inputs:
           provider: 'azurerm'
           command: 'apply'
-          commandOptions: '-var-file=${{ parameters.environment }}.tfvars -auto-approve'
+          commandOptions: 'terraform.tfvars -auto-approve'
           workingDirectory: '$(work_dir)/Env'
           environmentServiceNameAzureRM: 'fedService'
           
