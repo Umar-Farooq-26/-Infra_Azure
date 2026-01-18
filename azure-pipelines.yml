@@ -137,7 +137,7 @@ stages:
         inputs:
           provider: 'azurerm'
           command: 'plan'
-          commandOptions: '-var-file=terraform.tfvars -auto-approve'
+          commandOptions: '-var-file=terraform.tfvars'
           workingDirectory: '$(work_dir)/Env'
           environmentServiceNameAzureRM: 'fedService'
           
@@ -186,7 +186,7 @@ stages:
         inputs:
           provider: 'azurerm'
           command: 'apply'
-          commandOptions: '-var-file=terraform.tfvars -auto-approve'
           workingDirectory: '$(work_dir)/Env'
           environmentServiceNameAzureRM: 'fedService'
+          arguments: '-auto-approve'
           
