@@ -26,7 +26,6 @@ variable "virtual_machine" {
         key_vault_name = string
 
         custom_data = string
-        
     }))
   
 }

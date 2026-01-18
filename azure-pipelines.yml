@@ -20,57 +20,57 @@ variables:
   work_dir: '$(System.DefaultWorkingDirectory)'
 
 
-stages:
+stages: 
   # Pre-Commit Terraform Scan Stage
-  # - stage: PreCommit_Terraform_Scan
-  #   displayName: "Pre-Commit Terraform Scan"
-  #   jobs:
-  #     - job: ScanJob
-  #       displayName: "Pre-Commit Jobs"
-  #       steps:
-  #         # tfsec scan
-  #         - task: tfsec@1
-  #           displayName: 'tfsec Scan'
-  #           inputs:
-  #             workingDirectory: '$(work_dir)'
-  #             version: v1.26.0
-  #         # Checkov scan
-  #         - task: CmdLine@2
-  #           displayName: Checkov Scan
-  #           condition: Always()
-  #           continueOnError: true
-  #           inputs:
-  #             script: |
-  #               checkov -d . -o junitxml --output-file-path "$(Agent.TempDirectory)/"
-  #             workingDirectory: '$(work_dir)'
+  - stage: PreCommit_Terraform_Scan
+    displayName: "Pre-Commit Terraform Scan"
+    jobs:
+      - job: ScanJob
+        displayName: "Pre-Commit Jobs"
+        steps:
+          # tfsec scan
+          - task: tfsec@1
+            displayName: 'tfsec Scan'
+            inputs:
+              workingDirectory: '$(work_dir)'
+              version: v1.26.0
+          # Checkov scan
+          - task: CmdLine@2
+            displayName: Checkov Scan
+            condition: Always()
+            continueOnError: true
+            inputs:
+              script: |
+                checkov -d . -o junitxml --output-file-path "$(Agent.TempDirectory)/"
+              workingDirectory: '$(work_dir)'
 
-  #         - task: PublishTestResults@2
-  #           condition: Always()
-  #           displayName: 'Publish Checkov Results'
-  #           inputs:
-  #             testResultsFormat: 'JUnit'
-  #             testResultsFiles: '$(Agent.TempDirectory)/*.xml'
-  #             failTaskOnFailedTests: false
-  #             testRunTitle: 'Checkov Scan Results'
+          - task: PublishTestResults@2
+            condition: Always()
+            displayName: 'Publish Checkov Results'
+            inputs:
+              testResultsFormat: 'JUnit'
+              testResultsFiles: '$(Agent.TempDirectory)/*.xml'
+              failTaskOnFailedTests: false
+              testRunTitle: 'Checkov Scan Results'
 
-  #         # TFLint scan
-  #         - task: CmdLine@2
-  #           displayName: TFLint Scan
-  #           condition: Always()
-  #           continueOnError: true
-  #           inputs:
-  #             script: |
-  #               tflint --format=junit > "$(Agent.TempDirectory)/tflint-results.xml"
-  #             workingDirectory: '$(work_dir)/Env'
+          # TFLint scan
+          - task: CmdLine@2
+            displayName: TFLint Scan
+            condition: Always()
+            continueOnError: true
+            inputs:
+              script: |
+                tflint --format=junit > "$(Agent.TempDirectory)/tflint-results.xml"
+              workingDirectory: '$(work_dir)/Env'
 
-  #         - task: PublishTestResults@2
-  #           condition: Always()
-  #           displayName: 'Publish TFLint Results'
-  #           inputs:
-  #             testResultsFormat: 'JUnit'
-  #             testResultsFiles: '$(Agent.TempDirectory)/tflint-results.xml'
-  #             failTaskOnFailedTests: false
-  #             testRunTitle: 'TFLint Scan Results'
+          - task: PublishTestResults@2
+            condition: Always()
+            displayName: 'Publish TFLint Results'
+            inputs:
+              testResultsFormat: 'JUnit'
+              testResultsFiles: '$(Agent.TempDirectory)/tflint-results.xml'
+              failTaskOnFailedTests: false
+              testRunTitle: 'TFLint Scan Results'
 
   # Cost & Impact Assessment Stage
   - stage: costStage
@@ -143,21 +143,22 @@ stages:
           environmentServiceNameAzureRM: 'fedService'
           
   # Manual Approval Stage
-  - stage: Manual_Approval
-    dependsOn: Terraform_Plan
-    displayName: 'Manual Approval before Apply'
-    jobs:
-      - job: Manual_Approval_Job
-        displayName: 'Manual Approval Job'
-        pool: server
-        steps:
-          - task: ManualValidation@1
-            inputs:
-              notifyUsers: 'umarfarooq1234@gmail.com'
+  # - stage: Manual_Approval
+  #   dependsOn: Terraform_Plan
+  #   displayName: 'Manual Approval before Apply'
+  #   jobs:
+  #     - job: Manual_Approval_Job
+  #       displayName: 'Manual Approval Job'
+  #       pool: server
+  #       steps:
+  #         - task: ManualValidation@1
+  #           inputs:
+  #             notifyUsers: 'umarfarooq1234@gmail.com'
     
     # Terraform Apply Stage
   - stage: Terraform_Apply
     dependsOn: Manual_Approval
+    condition: $[eq(variables['Build.SourceBranch'], 'refs/heads/main')]
     displayName: 'Terraform Apply Dev Environment'
     jobs:
     - job: Terraform_Apply_Job
