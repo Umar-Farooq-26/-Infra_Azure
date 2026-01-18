@@ -156,7 +156,6 @@ stages:
     
     # Terraform Apply Stage
   - stage: Terraform_Apply
-    dependsOn: Manual_Approval
     condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
     displayName: 'Terraform Apply Dev Environment'
     jobs:
