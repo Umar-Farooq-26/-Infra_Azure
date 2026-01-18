@@ -137,7 +137,7 @@ stages:
         inputs:
           provider: 'azurerm'
           command: 'plan'
-          commandOptions: 'terraform.tfvars -out=tfplan'
+          commandOptions: '-var-file=terraform.tfvars -auto-approve'
           workingDirectory: '$(work_dir)/Env'
           environmentServiceNameAzureRM: 'fedService'
           
@@ -157,7 +157,7 @@ stages:
     # Terraform Apply Stage
   - stage: Terraform_Apply
     dependsOn: Manual_Approval
-    condition: $[eq(variables['Build.SourceBranch'], 'refs/heads/main')]
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
     displayName: 'Terraform Apply Dev Environment'
     jobs:
     - job: Terraform_Apply_Job
@@ -187,7 +187,7 @@ stages:
         inputs:
           provider: 'azurerm'
           command: 'apply'
-          commandOptions: 'terraform.tfvars -auto-approve'
+          commandOptions: '-var-file=terraform.tfvars -auto-approve'
           workingDirectory: '$(work_dir)/Env'
           environmentServiceNameAzureRM: 'fedService'
           
