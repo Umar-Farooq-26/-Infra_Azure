@@ -22,124 +22,128 @@ variables:
 
 stages: 
   # Pre-Commit Terraform Scan Stage
-  - stage: PreCommit_Terraform_Scan
-    displayName: "Pre-Commit Terraform Scan"
-    jobs:
-      - job: ScanJob
-        displayName: "Pre-Commit Jobs"
-        steps:
-          # tfsec scan
-          - task: tfsec@1
-            displayName: 'tfsec Scan'
-            inputs:
-              workingDirectory: '$(work_dir)'
-              version: v1.26.0
-          # Checkov scan
-          - task: CmdLine@2
-            displayName: Checkov Scan
-            condition: Always()
-            continueOnError: true
-            inputs:
-              script: |
-                checkov -d . -o junitxml --output-file-path "$(Agent.TempDirectory)/"
-              workingDirectory: '$(work_dir)'
+  # - stage: PreCommit_Terraform_Scan
+  #   displayName: "Pre-Commit Terraform Scan"
+  #   jobs:
+  #     - job: ScanJob
+  #       displayName: "Pre-Commit Jobs"
+  #       steps:
+  #         # tfsec scan
+  #         - task: tfsec@1
+  #           displayName: 'tfsec Scan'
+  #           inputs:
+  #             workingDirectory: '$(work_dir)'
+  #             version: v1.26.0
+  #         # Checkov scan
+  #         - task: CmdLine@2
+  #           displayName: Checkov Scan
+  #           condition: Always()
+  #           continueOnError: true
+  #           inputs:
+  #             script: |
+  #               checkov -d . -o junitxml --output-file-path "$(Agent.TempDirectory)/"
+  #             workingDirectory: '$(work_dir)'
 
-          - task: PublishTestResults@2
-            condition: Always()
-            displayName: 'Publish Checkov Results'
-            inputs:
-              testResultsFormat: 'JUnit'
-              testResultsFiles: '$(Agent.TempDirectory)/*.xml'
-              failTaskOnFailedTests: false
-              testRunTitle: 'Checkov Scan Results'
+  #         - task: PublishTestResults@2
+  #           condition: Always()
+  #           displayName: 'Publish Checkov Results'
+  #           inputs:
+  #             testResultsFormat: 'JUnit'
+  #             testResultsFiles: '$(Agent.TempDirectory)/*.xml'
+  #             failTaskOnFailedTests: false
+  #             testRunTitle: 'Checkov Scan Results'
 
-          # TFLint scan
-          - task: CmdLine@2
-            displayName: TFLint Scan
-            condition: Always()
-            continueOnError: true
-            inputs:
-              script: |
-                tflint --format=junit > "$(Agent.TempDirectory)/tflint-results.xml"
-              workingDirectory: '$(work_dir)/Env'
+  #         # TFLint scan
+  #         - task: CmdLine@2
+  #           displayName: TFLint Scan
+  #           condition: Always()
+  #           continueOnError: true
+  #           inputs:
+  #             script: |
+  #               tflint --format=junit > "$(Agent.TempDirectory)/tflint-results.xml"
+  #             workingDirectory: '$(work_dir)/Env'
 
-          - task: PublishTestResults@2
-            condition: Always()
-            displayName: 'Publish TFLint Results'
-            inputs:
-              testResultsFormat: 'JUnit'
-              testResultsFiles: '$(Agent.TempDirectory)/tflint-results.xml'
-              failTaskOnFailedTests: false
-              testRunTitle: 'TFLint Scan Results'
+  #         - task: PublishTestResults@2
+  #           condition: Always()
+  #           displayName: 'Publish TFLint Results'
+  #           inputs:
+  #             testResultsFormat: 'JUnit'
+  #             testResultsFiles: '$(Agent.TempDirectory)/tflint-results.xml'
+  #             failTaskOnFailedTests: false
+  #             testRunTitle: 'TFLint Scan Results'
 
-  # Cost & Impact Assessment Stage
-  - stage: costStage
-    displayName: Cost & Impact Assessment Stage
-    jobs: 
-     - job: InfraCost
-       displayName: InfraCost
-       steps:
-        - task: PowerShell@2
-          inputs:
-            targetType: 'inline'
-            script: |
-              infracost breakdown --path=.
-            workingDirectory: '$(work_dir)/Env'
-          env:
-            INFRACOST_API_KEY: $(INFRACOST_API_KEY)
+  # # Cost & Impact Assessment Stage
+  # - stage: costStage
+  #   displayName: Cost & Impact Assessment Stage
+  #   jobs: 
+  #    - job: InfraCost
+  #      displayName: InfraCost
+  #      steps:
+  #       - task: PowerShell@2
+  #         inputs:
+  #           targetType: 'inline'
+  #           script: |
+  #             infracost breakdown --path=.
+  #           workingDirectory: '$(work_dir)/Env'
+  #         env:
+  #           INFRACOST_API_KEY: $(INFRACOST_API_KEY)
 
-   # Terraform Plan Stage         
-  - stage: Terraform_Plan
-    displayName: 'Terraform init, plan Dev Environment'
-    jobs:
-    - job: Terraform_Init
-      displayName: 'Terraform Init Environment'
-      steps:
-        # Install Terraform
-      - task: TerraformInstaller@1
-        inputs:
-          terraformVersion: 'latest'
-        # Terraform Init
-      - task: TerraformTask@5
-        displayName: 'Terraform Init'
-        inputs:
-          provider: 'azurerm'
-          command: 'init'
-          workingDirectory: '$(work_dir)/Env'
-          backendServiceArm: 'fedService'
-          backendAzureRmResourceGroupName: 'backend-rg'
-          backendAzureRmStorageAccountName: 'backenddevstorage'
-          backendAzureRmContainerName: 'backendcontainer'
-          backendAzureRmKey: 'terraform.tfstate'
+  #  # Terraform Plan Stage         
+  # - stage: Terraform_Plan
+  #   displayName: 'Terraform init, plan Dev Environment'
+  #   jobs:
+  #   - job: Terraform_Init
+  #     displayName: 'Terraform Init Environment'
+  #     steps:
+  #       # Install Terraform
+  #     - task: TerraformInstaller@1
+  #       inputs:
+  #         terraformVersion: 'latest'
+  #       # Terraform Init
+  #     - task: TerraformTask@5
+  #       displayName: 'Terraform Init'
+  #       inputs:
+  #         provider: 'azurerm'
+  #         command: 'init'
+  #         workingDirectory: '$(work_dir)/Env'
+  #         backendServiceArm: 'fedService'
+  #         backendAzureRmResourceGroupName: 'backend-rg'
+  #         backendAzureRmStorageAccountName: 'backenddevstorage'
+  #         backendAzureRmContainerName: 'backendcontainer'
+  #         backendAzureRmKey: 'terraform.tfstate'
 
-      # Terraform validate
-      - task: TerraformTask@5
-        displayName: 'Terraform Validate'
-        inputs:
-          provider: 'azurerm'
-          command: 'validate'
-          workingDirectory: '$(work_dir)/Env'
+  #     # Terraform validate
+  #     - task: TerraformTask@5
+  #       displayName: 'Terraform Validate'
+  #       inputs:
+  #         provider: 'azurerm'
+  #         command: 'validate'
+  #         workingDirectory: '$(work_dir)/Env'
 
-      #Terraform fmt
-      - task: TerraformTask@5
-        displayName: 'Terraform fmt'
-        inputs:
-          provider: 'azurerm'
-          command: 'custom'
-          environmentServiceNameAzureRM: 'fedService'
-          workingDirectory: '$(work_dir)/Env'
-          outputTo: 'console'
-          customCommand: 'fmt'
+  #     #Terraform fmt
+  #     - task: TerraformTask@5
+  #       displayName: 'Terraform fmt'
+  #       inputs:
+  #         provider: 'azurerm'
+  #         command: 'custom'
+  #         environmentServiceNameAzureRM: 'fedService'
+  #         workingDirectory: '$(work_dir)/Env'
+  #         outputTo: 'console'
+  #         customCommand: 'fmt'
 
-        # Terraform Plan
-      - task: TerraformTask@5
-        displayName: 'Terraform Plan'
-        inputs:
-          provider: 'azurerm'
-          command: 'plan'
-          commandOptions: '-var-file=terraform.tfvars'
-          workingDirectory: '$(work_dir)/Env'
-          environmentServiceNameAzureRM: 'fedService'
+  #       # Terraform Plan
+  #     - task: TerraformTask@5
+  #       displayName: 'Terraform Plan'
+  #       inputs:
+  #         provider: 'azurerm'
+  #         command: 'plan'
+  #         commandOptions: '-var-file=terraform.tfvars -out=tfplan'
+  #         workingDirectory: '$(work_dir)/Env'
+  #         environmentServiceNameAzureRM: 'fedService'
+
+  #     - publish: $(work_dir)/Env/tfplan
+  #       artifact: tfplan
+
           
   # Manual Approval Stage
   # - stage: Manual_Approval
@@ -155,38 +159,65 @@ stages:
   #             notifyUsers: 'umarfarooq1234@gmail.com'
     
     # Terraform Apply Stage
-  - stage: Terraform_Apply
-    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
-    displayName: 'Terraform Apply Dev Environment'
+  # - stage: Terraform_Apply
+  #   displayName: 'Terraform Apply Dev Environment'
+  #   dependsOn: Terraform_Plan
+  #   condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+
+  #   jobs:
+  #   - job: Terraform_Apply_Job
+  #     displayName: 'Terraform Apply Job'
+
+  #     steps:
+  #     # Download Terraform plan artifact
+  #     - download: current
+  #       artifact: tfplan
+
+  #     # Install Terraform
+  #     - task: TerraformInstaller@1
+  #       inputs:
+  #         terraformVersion: '1.6.6'
+
+  #     # Terraform Init
+  #     - task: TerraformTask@5
+  #       displayName: 'Terraform Init'
+  #       inputs:
+  #         provider: 'azurerm'
+  #         command: 'init'
+  #         workingDirectory: '$(work_dir)/Env'
+  #         backendServiceArm: 'fedService'
+  #         backendAzureRmResourceGroupName: 'backend-rg'
+  #         backendAzureRmStorageAccountName: 'backenddevstorage'
+  #         backendAzureRmContainerName: 'backendcontainer'
+  #         backendAzureRmKey: 'terraform.tfstate'
+
+  #     # Terraform Apply (using saved plan)
+  #     - task: TerraformTask@5
+  #       displayName: 'Terraform Apply'
+  #       inputs:
+  #         provider: 'azurerm'
+  #         command: 'apply'
+  #         workingDirectory: '$(work_dir)/Env'
+  #         environmentServiceNameAzureRM: 'fedService'
+  #         planOrStateFilePath: '$(Pipeline.Workspace)/tfplan/tfplan'
+  #         autoApprove: true
+
+  # Post-Deployment Smoke Tests Stage
+  - stage: Post_Deploy_Tests
+    dependsOn: Terraform_Apply
+    displayName: 'Post-Deployment Smoke Tests'
+    condition: succeeded()
+
     jobs:
-    - job: Terraform_Apply_Job
-      displayName: 'Terraform Apply Job'
+    - job: SmokeTests
+      displayName: 'Terratest / Smoke Tests'
+
       steps:
-        # Install Terraform
-      - task: TerraformInstaller@1
-        inputs:
-          terraformVersion: 'latest'
-
-        # Terraform Init
-      - task: TerraformTask@5
-        displayName: 'Terraform Init'
-        inputs:
-          provider: 'azurerm'
-          command: 'init'
-          workingDirectory: '$(work_dir)/Env'
-          backendServiceArm: 'fedService'
-          backendAzureRmResourceGroupName: 'backend-rg'
-          backendAzureRmStorageAccountName: 'backenddevstorage'
-          backendAzureRmContainerName: 'backendcontainer'
-          backendAzureRmKey: 'terraform.tfstate'
-
-        # Terraform Apply
-      - task: TerraformTask@5
-        displayName: 'Terraform Apply'
-        inputs:
-          provider: 'azurerm'
-          command: 'apply'
-          workingDirectory: '$(work_dir)/Env'
-          environmentServiceNameAzureRM: 'fedService'
-          arguments: '-auto-approve'
-          
+      - script: |
+          echo "Running smoke tests"
+          curl -f http://4.196.68.139
+        displayName: 'Basic VM Reachability Test'
+        continueOnError: false
+        condition: succeeded()
+        
+    
