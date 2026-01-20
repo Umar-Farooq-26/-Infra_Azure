@@ -28,6 +28,12 @@ module "vm" {
   virtual_machine = var.vm_dev
 }
 
+output "vm_public_ips" {
+  description = "Public IPs of all VMs"
+  value       = module.vm.public_ips
+}
+
+
 # module "sql_server" {
 
 #   depends_on = [module.RG, module.key_vault]
