@@ -176,7 +176,7 @@ stages:
         # Install Terraform
         - task: TerraformInstaller@1
           inputs:
-            terraformVersion: '1.6.6'
+            terraformVersion: 'latest'
 
         # Terraform Init
         - task: TerraformTask@5
