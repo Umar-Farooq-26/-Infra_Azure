@@ -105,11 +105,11 @@ vm_dev = {
 
 sql_server_dev = {
   dev-sqlserver = {
-    name                          = "devsqlserver123456789"
-    resource_group_name           = "RG001-Dev"
-    location                      = "australiaeast"
-    version                       = "12.0"
-    administrator_login           = "adminuser"
+    name                = "devsqlserver123456789"
+    resource_group_name = "RG001-Dev"
+    location            = "australiaeast"
+    version             = "12.0"
+    administrator_login = "adminuser"
 
     minimum_tls_version           = "1.2"
     key_vault_name                = "devkv123456789"
@@ -174,9 +174,9 @@ nsg_dev = {
         destination_port_range     = "8000"
         source_address_prefix      = "*"
         destination_address_prefix = "*"
+      }
     }
   }
-}
 }
 
 kv_dev = {

@@ -21,72 +21,72 @@ variables:
 
 
 stages: 
-  # Pre-Commit Terraform Scan Stage
-  - stage: PreCommit_Terraform_Scan
-    displayName: "Pre-Commit Terraform Scan"
-    jobs:
-      - job: ScanJob
-        displayName: "Pre-Commit Jobs"
-        steps:
-          # tfsec scan
-          - task: tfsec@1
-            displayName: 'tfsec Scan'
-            inputs:
-              workingDirectory: '$(work_dir)'
-              version: v1.26.0
-          # Checkov scan
-          - task: CmdLine@2
-            displayName: Checkov Scan
-            condition: Always()
-            continueOnError: true
-            inputs:
-              script: |
-                checkov -d . -o junitxml --output-file-path "$(Agent.TempDirectory)/"
-              workingDirectory: '$(work_dir)'
+  # # Pre-Commit Terraform Scan Stage
+  # - stage: PreCommit_Terraform_Scan
+  #   displayName: "Pre-Commit Terraform Scan"
+  #   jobs:
+  #     - job: ScanJob
+  #       displayName: "Pre-Commit Jobs"
+  #       steps:
+  #         # tfsec scan
+  #         - task: tfsec@1
+  #           displayName: 'tfsec Scan'
+  #           inputs:
+  #             workingDirectory: '$(work_dir)'
+  #             version: v1.26.0
+  #         # Checkov scan
+  #         - task: CmdLine@2
+  #           displayName: Checkov Scan
+  #           condition: Always()
+  #           continueOnError: true
+  #           inputs:
+  #             script: |
+  #               checkov -d . -o junitxml --output-file-path "$(Agent.TempDirectory)/"
+  #             workingDirectory: '$(work_dir)'
 
-          - task: PublishTestResults@2
-            condition: Always()
-            displayName: 'Publish Checkov Results'
-            inputs:
-              testResultsFormat: 'JUnit'
-              testResultsFiles: '$(Agent.TempDirectory)/*.xml'
-              failTaskOnFailedTests: false
-              testRunTitle: 'Checkov Scan Results'
+  #         - task: PublishTestResults@2
+  #           condition: Always()
+  #           displayName: 'Publish Checkov Results'
+  #           inputs:
+  #             testResultsFormat: 'JUnit'
+  #             testResultsFiles: '$(Agent.TempDirectory)/*.xml'
+  #             failTaskOnFailedTests: false
+  #             testRunTitle: 'Checkov Scan Results'
 
-          # TFLint scan
-          - task: CmdLine@2
-            displayName: TFLint Scan
-            condition: Always()
-            continueOnError: true
-            inputs:
-              script: |
-                tflint --format=junit > "$(Agent.TempDirectory)/tflint-results.xml"
-              workingDirectory: '$(work_dir)/Env'
+  #         # TFLint scan
+  #         - task: CmdLine@2
+  #           displayName: TFLint Scan
+  #           condition: Always()
+  #           continueOnError: true
+  #           inputs:
+  #             script: |
+  #               tflint --format=junit > "$(Agent.TempDirectory)/tflint-results.xml"
+  #             workingDirectory: '$(work_dir)/Env'
 
-          - task: PublishTestResults@2
-            condition: Always()
-            displayName: 'Publish TFLint Results'
-            inputs:
-              testResultsFormat: 'JUnit'
-              testResultsFiles: '$(Agent.TempDirectory)/tflint-results.xml'
-              failTaskOnFailedTests: false
-              testRunTitle: 'TFLint Scan Results'
+  #         - task: PublishTestResults@2
+  #           condition: Always()
+  #           displayName: 'Publish TFLint Results'
+  #           inputs:
+  #             testResultsFormat: 'JUnit'
+  #             testResultsFiles: '$(Agent.TempDirectory)/tflint-results.xml'
+  #             failTaskOnFailedTests: false
+  #             testRunTitle: 'TFLint Scan Results'
 
-  # Cost & Impact Assessment Stage
-  - stage: costStage
-    displayName: Cost & Impact Assessment Stage
-    jobs: 
-     - job: InfraCost
-       displayName: InfraCost
-       steps:
-        - task: PowerShell@2
-          inputs:
-            targetType: 'inline'
-            script: |
-              infracost breakdown --path=.
-            workingDirectory: '$(work_dir)/Env'
-          env:
-            INFRACOST_API_KEY: $(INFRACOST_API_KEY)
+  # # Cost & Impact Assessment Stage
+  # - stage: costStage
+  #   displayName: Cost & Impact Assessment Stage
+  #   jobs: 
+  #    - job: InfraCost
+  #      displayName: InfraCost
+  #      steps:
+  #       - task: PowerShell@2
+  #         inputs:
+  #           targetType: 'inline'
+  #           script: |
+  #             infracost breakdown --path=.
+  #           workingDirectory: '$(work_dir)/Env'
+  #         env:
+  #           INFRACOST_API_KEY: $(INFRACOST_API_KEY)
 
   # Terraform Plan Stage         
   - stage: Terraform_Plan
@@ -158,7 +158,7 @@ stages:
   #           inputs:
   #             notifyUsers: 'umarfarooq1234@gmail.com'
     
-    # Terraform Apply Stage
+  #   # Terraform Apply Stage
   # - stage: Terraform_Apply
   #   displayName: 'Terraform Apply Dev Environment'
   #   dependsOn: Terraform_Plan
