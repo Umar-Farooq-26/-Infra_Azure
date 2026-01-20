@@ -21,72 +21,73 @@ variables:
 
 
 stages: 
-  # # Pre-Commit Terraform Scan Stage
-  # - stage: PreCommit_Terraform_Scan
-  #   displayName: "Pre-Commit Terraform Scan"
-  #   jobs:
-  #     - job: ScanJob
-  #       displayName: "Pre-Commit Jobs"
-  #       steps:
-  #         # tfsec scan
-  #         - task: tfsec@1
-  #           displayName: 'tfsec Scan'
-  #           inputs:
-  #             workingDirectory: '$(work_dir)'
-  #             version: v1.26.0
-  #         # Checkov scan
-  #         - task: CmdLine@2
-  #           displayName: Checkov Scan
-  #           condition: Always()
-  #           continueOnError: true
-  #           inputs:
-  #             script: |
-  #               checkov -d . -o junitxml --output-file-path "$(Agent.TempDirectory)/"
-  #             workingDirectory: '$(work_dir)'
+  # Pre-Commit Terraform Scan Stage
+  - stage: PreCommit_Terraform_Scan
+    displayName: "Pre-Commit Terraform Scan"
+    condition: startsWith(variables['Build.SourceBranch'], 'refs/heads/feature/')
+    jobs:
+      - job: ScanJob
+        displayName: "Pre-Commit Jobs"
+        steps:
+          # tfsec scan
+          - task: tfsec@1
+            displayName: 'tfsec Scan'
+            inputs:
+              workingDirectory: '$(work_dir)'
+              version: v1.26.0
+          # Checkov scan
+          - task: CmdLine@2
+            displayName: Checkov Scan
+            condition: Always()
+            continueOnError: true
+            inputs:
+              script: |
+                checkov -d . -o junitxml --output-file-path "$(Agent.TempDirectory)/"
+              workingDirectory: '$(work_dir)'
 
-  #         - task: PublishTestResults@2
-  #           condition: Always()
-  #           displayName: 'Publish Checkov Results'
-  #           inputs:
-  #             testResultsFormat: 'JUnit'
-  #             testResultsFiles: '$(Agent.TempDirectory)/*.xml'
-  #             failTaskOnFailedTests: false
-  #             testRunTitle: 'Checkov Scan Results'
+          - task: PublishTestResults@2
+            condition: Always()
+            displayName: 'Publish Checkov Results'
+            inputs:
+              testResultsFormat: 'JUnit'
+              testResultsFiles: '$(Agent.TempDirectory)/*.xml'
+              failTaskOnFailedTests: false
+              testRunTitle: 'Checkov Scan Results'
 
-  #         # TFLint scan
-  #         - task: CmdLine@2
-  #           displayName: TFLint Scan
-  #           condition: Always()
-  #           continueOnError: true
-  #           inputs:
-  #             script: |
-  #               tflint --format=junit > "$(Agent.TempDirectory)/tflint-results.xml"
-  #             workingDirectory: '$(work_dir)/Env'
+          # TFLint scan
+          - task: CmdLine@2
+            displayName: TFLint Scan
+            condition: Always()
+            continueOnError: true
+            inputs:
+              script: |
+                tflint --format=junit > "$(Agent.TempDirectory)/tflint-results.xml"
+              workingDirectory: '$(work_dir)/Env'
 
-  #         - task: PublishTestResults@2
-  #           condition: Always()
-  #           displayName: 'Publish TFLint Results'
-  #           inputs:
-  #             testResultsFormat: 'JUnit'
-  #             testResultsFiles: '$(Agent.TempDirectory)/tflint-results.xml'
-  #             failTaskOnFailedTests: false
-  #             testRunTitle: 'TFLint Scan Results'
+          - task: PublishTestResults@2
+            condition: Always()
+            displayName: 'Publish TFLint Results'
+            inputs:
+              testResultsFormat: 'JUnit'
+              testResultsFiles: '$(Agent.TempDirectory)/tflint-results.xml'
+              failTaskOnFailedTests: false
+              testRunTitle: 'TFLint Scan Results'
 
-  # # Cost & Impact Assessment Stage
-  # - stage: costStage
-  #   displayName: Cost & Impact Assessment Stage
-  #   jobs: 
-  #    - job: InfraCost
-  #      displayName: InfraCost
-  #      steps:
-  #       - task: PowerShell@2
-  #         inputs:
-  #           targetType: 'inline'
-  #           script: |
-  #             infracost breakdown --path=.
-  #           workingDirectory: '$(work_dir)/Env'
-  #         env:
-  #           INFRACOST_API_KEY: $(INFRACOST_API_KEY)
+  # Cost & Impact Assessment Stage
+  - stage: costStage
+    displayName: Cost & Impact Assessment Stage
+    jobs: 
+     - job: InfraCost
+       displayName: InfraCost
+       steps:
+        - task: PowerShell@2
+          inputs:
+            targetType: 'inline'
+            script: |
+              infracost breakdown --path=.
+            workingDirectory: '$(work_dir)/Env'
+          env:
+            INFRACOST_API_KEY: $(INFRACOST_API_KEY)
 
   # Terraform Plan Stage         
   - stage: Terraform_Plan
@@ -203,25 +204,36 @@ stages:
             autoApprove: true
 
   
-        # Terraform Output for VM IPs
-        - task: TerraformTask@5
-          displayName: 'Terraform Output Frontend IP'
-          inputs:
-            provider: 'azurerm'
-            command: 'output'
-            workingDirectory: '$(work_dir)/Env'
-            environmentServiceNameAzureRM: 'fedService'
-            commandOptions: '-raw frontend_public_ip'
+        # # Terraform Output for VM IPs
+        # - task: TerraformTask@5
+        #   name: GetFrontendIP
+        #   displayName: 'Terraform Output Frontend IP'
+        #   inputs:
+        #     provider: 'azurerm'
+        #     command: 'output'
+        #     workingDirectory: '$(work_dir)/Env'
+        #     environmentServiceNameAzureRM: 'fedService'
+        #     commandOptions: '-raw frontend_public_ip'
+        # - script: |
+        #     echo "##vso[task.setvariable variable=FRONTEND_IP;isOutput=true]$(GetFrontendIP.stdout)"
+        #   name: SetFrontendIP
+        #   displayName: 'Save Frontend IP'
+        #   shell: bash
 
-        - task: TerraformTask@5
-          displayName: 'Terraform Output Backend IP'
-          inputs:
-            provider: 'azurerm'
-            command: 'output'
-            workingDirectory: '$(work_dir)/Env'
-            environmentServiceNameAzureRM: 'fedService'
-            commandOptions: '-raw backend_public_ip'
-
+        # - task: TerraformTask@5
+        #   name: GetBackendIP
+        #   displayName: 'Terraform Output Backend IP'
+        #   inputs:
+        #     provider: 'azurerm'
+        #     command: 'output'
+        #     workingDirectory: '$(work_dir)/Env'
+        #     environmentServiceNameAzureRM: 'fedService'
+        #     commandOptions: '-raw backend_public_ip'
+        # - script: |
+        #     echo "##vso[task.setvariable variable=BACKEND_IP;isOutput=true]$(GetBackendIP.stdout)"
+        #   name: SetBackendIP
+        #   displayName: 'Save Backend IP'
+        #   shell: bash
 
   # # Post-Deployment Smoke Tests Stage
   # - stage: Post_Deploy_Tests
