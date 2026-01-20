@@ -30,7 +30,7 @@ module "vm" {
 
 output "vm_public_ips" {
   description = "Public IPs of all VMs"
-  value       = module.vm.public_ips
+  value       = module.vm.vm_public_ips
 }
 
 
