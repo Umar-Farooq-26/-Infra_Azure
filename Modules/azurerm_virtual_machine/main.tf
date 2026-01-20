@@ -38,31 +38,29 @@ resource "azurerm_network_interface_security_group_association" "nic_nsg_associa
 }
 
 resource "random_password" "vm_password" {
-    for_each = var.virtual_machine
+  for_each = var.virtual_machine
 
-    length           = 16
-    special          = true
-    min_lower        = 1
-    min_upper        = 1
-    min_numeric      = 1
-    min_special      = 1
-    override_special = "_%@*$&#"
-  
+  length           = 16
+  special          = true
+  min_lower        = 1
+  min_upper        = 1
+  min_numeric      = 1
+  min_special      = 1
+  override_special = "_%@*$&#"
 }
 
-resource "azurerm_key_vault_secret" "vm_linix_password" {
+resource "azurerm_key_vault_secret" "vm_linux_password" {
+  for_each = var.virtual_machine
 
-    for_each = var.virtual_machine
+  name         = "${each.value.vm_name}-password"
+  value        = random_password.vm_password[each.key].result
+  key_vault_id = data.azurerm_key_vault.umarkv_data[each.key].id
 
-    name         = "${each.value.vm_name}-username" # we will discuss tommorrow
-    value        = random_password.vm_password[each.key].result # we will discuss tommorrow
-    key_vault_id = data.azurerm_key_vault.umarkv_data[each.key].id # we will discuss tommorrow
-  
-    lifecycle {
-    ignore_changes = [value]
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = [value]
   }
 }
-
 
 resource "azurerm_linux_virtual_machine" "vm" {
 
