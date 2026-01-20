@@ -158,73 +158,70 @@ stages:
   #           inputs:
   #             notifyUsers: 'umarfarooq1234@gmail.com'
     
-  #   # Terraform Apply Stage
-  # - stage: Terraform_Apply
-  #   displayName: 'Terraform Apply Dev Environment'
-  #   dependsOn: Terraform_Plan
-  #   condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    # Terraform Apply Stage
+  - stage: Terraform_Apply
+    displayName: 'Terraform Apply Dev Environment'
+    dependsOn: Terraform_Plan
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
 
-  #   jobs:
-  #   - job: Terraform_Apply_Job
-  #     displayName: 'Terraform Apply Job'
+    jobs:
+    - job: Terraform_Apply_Job
+      displayName: 'Terraform Apply Job'
 
-  #     steps:
-  #       # Download Terraform plan artifact
-  #       - download: current
-  #         artifact: tfplan
+      steps:
+        # Download Terraform plan artifact
+        - download: current
+          artifact: tfplan
 
-  #       # Install Terraform
-  #       - task: TerraformInstaller@1
-  #         inputs:
-  #           terraformVersion: '1.6.6'
+        # Install Terraform
+        - task: TerraformInstaller@1
+          inputs:
+            terraformVersion: '1.6.6'
 
-  #       # Terraform Init
-  #       - task: TerraformTask@5
-  #         displayName: 'Terraform Init'
-  #         inputs:
-  #           provider: 'azurerm'
-  #           command: 'init'
-  #           workingDirectory: '$(work_dir)/Env'
-  #           backendServiceArm: 'fedService'
-  #           backendAzureRmResourceGroupName: 'backend-rg'
-  #           backendAzureRmStorageAccountName: 'backenddevstorage'
-  #           backendAzureRmContainerName: 'backendcontainer'
-  #           backendAzureRmKey: 'terraform.tfstate'
+        # Terraform Init
+        - task: TerraformTask@5
+          displayName: 'Terraform Init'
+          inputs:
+            provider: 'azurerm'
+            command: 'init'
+            workingDirectory: '$(work_dir)/Env'
+            backendServiceArm: 'fedService'
+            backendAzureRmResourceGroupName: 'backend-rg'
+            backendAzureRmStorageAccountName: 'backenddevstorage'
+            backendAzureRmContainerName: 'backendcontainer'
+            backendAzureRmKey: 'terraform.tfstate'
 
-  #       # Terraform Apply (using saved plan)
-  #       - task: TerraformTask@5
-  #         displayName: 'Terraform Apply'
-  #         inputs:
-  #           provider: 'azurerm'
-  #           command: 'apply'
-  #           workingDirectory: '$(work_dir)/Env'
-  #           environmentServiceNameAzureRM: 'fedService'
-  #           planOrStateFilePath: '$(Pipeline.Workspace)/tfplan/tfplan'
-  #           autoApprove: true
+        # Terraform Apply (using saved plan)
+        - task: TerraformTask@5
+          displayName: 'Terraform Apply'
+          inputs:
+            provider: 'azurerm'
+            command: 'apply'
+            workingDirectory: '$(work_dir)/Env'
+            environmentServiceNameAzureRM: 'fedService'
+            planOrStateFilePath: '$(Pipeline.Workspace)/tfplan/tfplan'
+            autoApprove: true
 
   
-  #       # Terraform Output for VM IPs
-  #       - task: TerraformTask@5
-  #         displayName: 'Terraform Output Frontend IP'
-  #         inputs:
-  #           provider: 'azurerm'
-  #           command: 'output'
-  #           workingDirectory: '$(work_dir)/Env'
-  #           environmentServiceNameAzureRM: 'fedService'
-  #           commandOptions: '-json frontend_public_ip'
-  #         name: FrontendIP
-  #         continueOnError: false
+        # Terraform Output for VM IPs
+        - task: TerraformTask@5
+          displayName: 'Terraform Output Frontend IP'
+          inputs:
+            provider: 'azurerm'
+            command: 'output'
+            workingDirectory: '$(work_dir)/Env'
+            environmentServiceNameAzureRM: 'fedService'
+            commandOptions: '-raw frontend_public_ip'
 
-  #       - task: TerraformTask@5
-  #         displayName: 'Terraform Output Backend IP'
-  #         inputs:
-  #           provider: 'azurerm'
-  #           command: 'output'
-  #           workingDirectory: '$(work_dir)/Env'
-  #           environmentServiceNameAzureRM: 'fedService'
-  #           commandOptions: '-json backend_public_ip'
-  #         name: BackendIP
-  #         continueOnError: false
+        - task: TerraformTask@5
+          displayName: 'Terraform Output Backend IP'
+          inputs:
+            provider: 'azurerm'
+            command: 'output'
+            workingDirectory: '$(work_dir)/Env'
+            environmentServiceNameAzureRM: 'fedService'
+            commandOptions: '-raw backend_public_ip'
+
 
   # # Post-Deployment Smoke Tests Stage
   # - stage: Post_Deploy_Tests
