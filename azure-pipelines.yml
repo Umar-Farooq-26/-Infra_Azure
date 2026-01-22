@@ -24,7 +24,7 @@ stages:
   # Pre-Commit Terraform Scan Stage
   - stage: PreCommit_Terraform_Scan
     displayName: "Pre-Commit Terraform Scan"
-    condition: startsWith(variables['Build.SourceBranch'], 'refs/heads/feature/')
+    # condition: startsWith(variables['Build.SourceBranch'], 'refs/heads/feature/')
     jobs:
       - job: ScanJob
         displayName: "Pre-Commit Jobs"
