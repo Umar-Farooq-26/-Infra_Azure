@@ -52,7 +52,7 @@ resource "random_password" "vm_password" {
 resource "azurerm_key_vault_secret" "vm_linux_password" {
   for_each = var.virtual_machine
 
-  name         = "${each.value.vm_name}-password"
+  name         = "${each.value.vm_name}-password-new"
   value        = random_password.vm_password[each.key].result
   key_vault_id = data.azurerm_key_vault.umarkv_data[each.key].id
 
